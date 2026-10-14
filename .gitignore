@@ -60,3 +60,8 @@ eeprom.bin
 # changed to submodule
 #/src/config
 
+/fast_set_up
+compile_commands.json
+
+#clangd
+/.cache

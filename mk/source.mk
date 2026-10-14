@@ -293,6 +293,7 @@ COMMON_SRC += \
             drivers/accgyro/accgyro_mpu.c \
             drivers/accgyro/accgyro_spi_bmi160.c \
             drivers/accgyro/accgyro_spi_bmi270.c \
+            drivers/accgyro/accgyro_spi_bmi088.c \
             drivers/accgyro/accgyro_spi_icm20649.c \
             drivers/accgyro/accgyro_spi_icm20689.c \
             drivers/accgyro/accgyro_spi_icm426xx.c \
@@ -435,6 +436,7 @@ SPEED_OPTIMISED_SRC += \
             common/stopwatch.c \
             common/typeconversion.c \
             common/vector.c \
+            drivers/accgyro/accgyro_spi_bmi088.c \
             drivers/buf_writer.c \
             drivers/bus.c \
             drivers/bus_quadspi.c \

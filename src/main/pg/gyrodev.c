@@ -35,6 +35,21 @@
 #include "drivers/sensor.h"
 #include "sensors/gyro.h"
 
+#ifdef USE_ACCGYRO_BMI088
+#ifndef GYRO_1_ACC_CS_PIN
+#define GYRO_1_ACC_CS_PIN NONE
+#endif
+#ifndef GYRO_2_ACC_CS_PIN
+#define GYRO_2_ACC_CS_PIN NONE
+#endif
+#ifndef GYRO_3_ACC_CS_PIN
+#define GYRO_3_ACC_CS_PIN NONE
+#endif
+#ifndef GYRO_4_ACC_CS_PIN
+#define GYRO_4_ACC_CS_PIN NONE
+#endif
+#endif
+
 #ifndef GYRO_1_CS_PIN
 #define GYRO_1_CS_PIN NONE
 #endif
@@ -241,11 +256,26 @@ static void gyroResetI2cDeviceConfig(gyroDeviceConfig_t *devconf, i2cDevice_e i2
 }
 #endif
 
+#ifdef USE_ACCGYRO_BMI088
+// Upstream version 1 includes clkIn; the independent accelerometer CS changes
+// that layout again. Do not reuse the old 4.5.2 BMI088 version number.
+PG_REGISTER_ARRAY_WITH_RESET_FN(gyroDeviceConfig_t, MAX_GYRODEV_COUNT, gyroDeviceConfig, PG_GYRO_DEVICE_CONFIG, 2);
+#else
 PG_REGISTER_ARRAY_WITH_RESET_FN(gyroDeviceConfig_t, MAX_GYRODEV_COUNT, gyroDeviceConfig, PG_GYRO_DEVICE_CONFIG, 1);
+#endif
 
 void pgResetFn_gyroDeviceConfig(gyroDeviceConfig_t *devconf)
 {
     devconf[0].index = 0;
+#ifdef USE_ACCGYRO_BMI088
+    const ioTag_t accCsPins[] = {
+        IO_TAG(GYRO_1_ACC_CS_PIN), IO_TAG(GYRO_2_ACC_CS_PIN),
+        IO_TAG(GYRO_3_ACC_CS_PIN), IO_TAG(GYRO_4_ACC_CS_PIN),
+    };
+    for (unsigned i = 0; i < MAX_GYRODEV_COUNT; i++) {
+        devconf[i].accCsnTag = i < ARRAYLEN(accCsPins) ? accCsPins[i] : IO_TAG_NONE;
+    }
+#endif
     // All multi-gyro boards use SPI based gyros.
 #ifdef USE_SPI_GYRO
 

@@ -66,7 +66,8 @@ typedef enum {
     GYRO_ICM45686,
     GYRO_ICM40609D,
     GYRO_IIM42652,
-    GYRO_VIRTUAL
+    GYRO_VIRTUAL,
+    GYRO_BMI088
 } gyroHardware_e;
 
 typedef enum {
@@ -88,6 +89,7 @@ typedef enum {
     GYRO_RATE_8_kHz,
     GYRO_RATE_9_kHz,
     GYRO_RATE_32_kHz,
+    GYRO_RATE_2_kHz,
 } gyroRateKHz_e;
 
 typedef enum {
@@ -106,6 +108,10 @@ typedef struct gyroDev_s {
     sensorGyroReadDataFuncPtr temperatureFn;                  // read temperature if available
     extiCallbackRec_t exti;
     extDevice_t dev;
+#ifdef USE_ACCGYRO_BMI088
+    // BMI088 has independent SPI interfaces for its gyro and accelerometer.
+    extDevice_t bmi088AccDev;
+#endif
     float scale;                                             // scalefactor
     float gyroZero[XYZ_AXIS_COUNT];
     vector3_t gyroADC;                                       // gyro data after calibration and alignment

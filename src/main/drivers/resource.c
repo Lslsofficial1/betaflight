@@ -121,6 +121,7 @@ static const char * const ownerNames[] = {
     "GYRO_CLKIN",
     [OWNER_PIOUART_TX] = "PIOUART_TX",
     [OWNER_PIOUART_RX] = "PIOUART_RX",
+    [OWNER_ACC_CS] = "ACC_CS",
     // Keep in sync with resourceOwner_e.
 };
 

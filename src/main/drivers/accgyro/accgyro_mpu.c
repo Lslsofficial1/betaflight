@@ -45,6 +45,7 @@
 #include "drivers/accgyro/accgyro.h"
 #include "drivers/accgyro/accgyro_mpu6050.h"
 #include "drivers/accgyro/accgyro_mpu6500.h"
+#include "drivers/accgyro/accgyro_spi_bmi088.h"
 #include "drivers/accgyro/accgyro_spi_bmi160.h"
 #include "drivers/accgyro/accgyro_spi_bmi270.h"
 #include "drivers/accgyro/accgyro_spi_icm20649.h"
@@ -367,6 +368,9 @@ static gyroSpiDetectFn_t gyroSpiDetectFnTable[] = {
 #ifdef USE_ACCGYRO_BMI270
     bmi270Detect,
 #endif
+#ifdef USE_ACCGYRO_BMI088
+    bmi088SpiDetect,
+#endif
 #if defined(USE_GYRO_SPI_ICM42605) || defined(USE_GYRO_SPI_ICM42688P) || defined(USE_ACCGYRO_IIM42653)
     icm426xxSpiDetect,
 #endif
@@ -411,6 +415,13 @@ static bool detectSPISensorsAndUpdateDetectionResult(gyroDev_t *gyro, const gyro
     for (size_t index = 0 ; gyroSpiDetectFnTable[index] ; index++) {
         uint8_t sensor = (gyroSpiDetectFnTable[index])(&gyro->dev);
         if (sensor != MPU_NONE) {
+#ifdef USE_ACCGYRO_BMI088
+            if (sensor == BMI_088_SPI && !bmi088SpiAccInitDevice(gyro, config)) {
+                ioPreinitByTag(config->csnTag, IOCFG_IPU, PREINIT_PIN_STATE_HIGH);
+                ioPreinitByTag(config->accCsnTag, IOCFG_IPU, PREINIT_PIN_STATE_HIGH);
+                return false;
+            }
+#endif
             gyro->mpuDetectionResult.sensor = sensor;
             busDeviceRegister(&gyro->dev);
             return true;
@@ -427,6 +438,9 @@ void mpuPreInit(const struct gyroDeviceConfig_s *config)
 {
 #ifdef USE_SPI_GYRO
     ioPreinitByTag(config->csnTag, IOCFG_IPU, PREINIT_PIN_STATE_HIGH);
+#ifdef USE_ACCGYRO_BMI088
+    ioPreinitByTag(config->accCsnTag, IOCFG_IPU, PREINIT_PIN_STATE_HIGH);
+#endif
 #else
     UNUSED(config);
 #endif

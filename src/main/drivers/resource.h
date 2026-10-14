@@ -117,6 +117,7 @@ typedef enum {
     OWNER_GYRO_CLKIN,
     OWNER_PIOUART_TX,            // TX must be just before RX
     OWNER_PIOUART_RX,
+    OWNER_ACC_CS,
     OWNER_TOTAL_COUNT
 } resourceOwner_e;
 
