@@ -110,6 +110,11 @@ STATIC_UNIT_TESTED FAST_DATA_ZERO_INIT int taskQueueSize = 0;
 static FAST_DATA_ZERO_INIT bool gyroEnabled;
 
 static int32_t desiredPeriodCycles;
+static uint32_t terminalGyroRateCount;
+static uint32_t sampleRateStartCycles;
+static uint32_t gyroRateCount;
+static uint32_t terminalGyroLockCount;
+static int32_t accGyroSkew;
 static uint32_t lastTargetCycles;
 
 static uint8_t skippedRxAttempts = 0;
@@ -391,6 +396,12 @@ void schedulerInit(void)
     desiredPeriodCycles = (int32_t)clockMicrosToCycles((uint32_t)getTask(TASK_GYRO)->attribute->desiredPeriodUs);
 
     lastTargetCycles = getCycleCounter();
+    // A new timebase must not reuse a window started before reinitialization.
+    terminalGyroRateCount = 0;
+    sampleRateStartCycles = 0;
+    gyroRateCount = 0;
+    terminalGyroLockCount = 0;
+    accGyroSkew = 0;
 
 #if defined(USE_LATE_TASK_STATISTICS)
     nextTimingCycles = lastTargetCycles;
@@ -633,10 +644,6 @@ FAST_CODE void scheduler(void)
             // Bring the scheduler into lock with the gyro
             if (gyro->gyroModeSPI != GYRO_EXTI_NO_INT) {
                 // Track the actual gyro rate over given number of cycle times and set the expected timebase
-                static uint32_t terminalGyroRateCount = 0;
-                static uint32_t sampleRateStartCycles;
-                static uint32_t gyroRateCount;
-
                 if (terminalGyroRateCount == 0) {
                     gyroRateCount = schedulerGyroRateCount(desiredPeriodCycles);
                     terminalGyroRateCount = gyro->detectedEXTI + gyroRateCount;
@@ -653,9 +660,6 @@ FAST_CODE void scheduler(void)
                 }
 
                 // Track the actual gyro rate over given number of cycle times and remove skew
-                static uint32_t terminalGyroLockCount = 0;
-                static int32_t accGyroSkew = 0;
-
                 int32_t gyroSkew = cmpTimeCycles(nextTargetCycles, gyro->gyroSyncEXTI) % desiredPeriodCycles;
                 if (gyroSkew > (desiredPeriodCycles / 2)) {
                     gyroSkew -= desiredPeriodCycles;

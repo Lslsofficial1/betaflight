@@ -111,7 +111,7 @@ baro_ms5611_unittest_DEFINES := \
                 USE_BARO_SPI_MS5611=
 
 compass_qmc5883l_unittest_SRC := \
-		$(USER_DIR)/drivers/compass/compass_qmc5883l.c
+		$(USER_DIR)/drivers/compass/compass_qmc5883.c
 
 compass_qmc5883l_unittest_DEFINES := \
 		USE_MAG_QMC5883=

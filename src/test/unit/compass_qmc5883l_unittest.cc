@@ -19,7 +19,7 @@
 extern "C" {
 #include "platform.h"
 #include "drivers/compass/compass.h"
-#include "drivers/compass/compass_qmc5883l.h"
+#include "drivers/compass/compass_qmc5883.h"
 #include "drivers/time.h"
 }
 
@@ -86,7 +86,7 @@ protected:
 
 TEST_F(Qmc5883lTest, DetectsDeviceOnI2c2AtExplicitAddress)
 {
-    ASSERT_TRUE(qmc5883lDetect(&mag));
+    ASSERT_TRUE(qmc5883Detect(&mag));
     EXPECT_EQ(0x0D, mag.dev.busType_u.i2c.address);
     EXPECT_EQ(I2CDEV_2, mag.dev.bus->busType_u.i2c.device);
     EXPECT_EQ(20U, elapsedMs);
@@ -97,17 +97,17 @@ TEST_F(Qmc5883lTest, DetectsDeviceOnI2c2AtExplicitAddress)
 TEST_F(Qmc5883lTest, AppliesDefaultAddressWhenUnspecified)
 {
     mag.dev.busType_u.i2c.address = 0;
-    EXPECT_TRUE(qmc5883lDetect(&mag));
+    EXPECT_TRUE(qmc5883Detect(&mag));
     EXPECT_EQ(0x0D, mag.dev.busType_u.i2c.address);
 }
 
 TEST_F(Qmc5883lTest, RejectsWrongChipIdAndReadFailure)
 {
     registers[0x0D] = 0;
-    EXPECT_FALSE(qmc5883lDetect(&mag));
+    EXPECT_FALSE(qmc5883Detect(&mag));
     registers[0x0D] = 0xFF;
     readFails = true;
-    EXPECT_FALSE(qmc5883lDetect(&mag));
+    EXPECT_FALSE(qmc5883Detect(&mag));
     EXPECT_EQ(nullptr, mag.init);
 }
 
@@ -115,13 +115,13 @@ TEST_F(Qmc5883lTest, RejectsFloatingBusSignatureInsteadOfAcceptingIdAlone)
 {
     registers[0x09] = 0xFF;
     preserveConfigOnReset = true;
-    EXPECT_FALSE(qmc5883lDetect(&mag));
+    EXPECT_FALSE(qmc5883Detect(&mag));
     EXPECT_EQ(nullptr, mag.init);
 }
 
 TEST_F(Qmc5883lTest, ConfiguresContinuous200HzEightGaussWithoutInterruptPin)
 {
-    ASSERT_TRUE(qmc5883lDetect(&mag));
+    ASSERT_TRUE(qmc5883Detect(&mag));
     ASSERT_TRUE(mag.init(&mag));
     EXPECT_EQ(0x01, registers[0x0B]);
     EXPECT_EQ(0x1D, registers[0x09]);
@@ -132,7 +132,7 @@ TEST_F(Qmc5883lTest, ConfiguresContinuous200HzEightGaussWithoutInterruptPin)
 
 TEST_F(Qmc5883lTest, ReportsConfigurationWriteFailure)
 {
-    ASSERT_TRUE(qmc5883lDetect(&mag));
+    ASSERT_TRUE(qmc5883Detect(&mag));
     writeFails = true;
     EXPECT_FALSE(mag.init(&mag));
     EXPECT_EQ(0, mag.magOdrHz);
@@ -140,7 +140,7 @@ TEST_F(Qmc5883lTest, ReportsConfigurationWriteFailure)
 
 TEST_F(Qmc5883lTest, WaitsForDataReadyAndDecodesSignedLittleEndianAxes)
 {
-    ASSERT_TRUE(qmc5883lDetect(&mag));
+    ASSERT_TRUE(qmc5883Detect(&mag));
     int16_t data[] = {1, 2, 3};
     EXPECT_FALSE(mag.read(&mag, data));
     EXPECT_EQ(1, data[0]);
@@ -159,7 +159,7 @@ TEST_F(Qmc5883lTest, WaitsForDataReadyAndDecodesSignedLittleEndianAxes)
 
 TEST_F(Qmc5883lTest, DoesNotPublishWhenAsyncTransferCannotStart)
 {
-    ASSERT_TRUE(qmc5883lDetect(&mag));
+    ASSERT_TRUE(qmc5883Detect(&mag));
     registers[0x06] = 0x01;
     int16_t data[] = {10, 20, 30};
     ASSERT_FALSE(mag.read(&mag, data)); // Cache DRDY status.
@@ -172,7 +172,7 @@ TEST_F(Qmc5883lTest, DoesNotPublishWhenAsyncTransferCannotStart)
 
 TEST_F(Qmc5883lTest, UnlocksOverrunDataBeforeRecheckingStatus)
 {
-    ASSERT_TRUE(qmc5883lDetect(&mag));
+    ASSERT_TRUE(qmc5883Detect(&mag));
     registers[0x06] = 0x04;
     int16_t data[] = {10, 20, 30};
     EXPECT_FALSE(mag.read(&mag, data)); // Cache overrun status.

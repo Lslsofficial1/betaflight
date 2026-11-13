@@ -60,7 +60,7 @@ eeprom.bin
 # changed to submodule
 #/src/config
 
-/fast_set_up
+/fast_set_up/__pycache__/
 compile_commands.json
 
 #clangd

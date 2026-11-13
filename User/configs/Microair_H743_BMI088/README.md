@@ -1,5 +1,9 @@
 # MicoAir H743 V2：BMI088 配置与验证
 
+> 此目录已经移植到 2025.12.5，当前构建/环境说明见
+> [迁移指南](../../MIGRATION_2025.12.5.md)。下文的 4.5.2 命令和 USB 实板记录
+> 保留作历史参考，不能当作本版本已经完成实板或飞行验证。
+
 这是本地 Betaflight **4.5.2** 的 BMI088 适配，不是官方原版 4.5.2 已有的驱动。
 原 BMI270 配置 `User/configs/Microair_H743/config.h` 保留不变；编译 BMI088 时选择
 `CONFIG=Microair_H743_BMI088`，不要继续选择 `Microair_H743`。

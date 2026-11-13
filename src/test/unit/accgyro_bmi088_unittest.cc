@@ -26,6 +26,7 @@ extern "C" {
 #include "drivers/accgyro/gyro_sync.h"
 #include "drivers/bus_spi.h"
 #include "drivers/io.h"
+#include "drivers/nvic.h"
 #include "drivers/system.h"
 #include "drivers/time.h"
 #include "pg/gyrodev.h"
@@ -213,6 +214,16 @@ TEST_F(Bmi088Test, SetsTwoKilohertzSampleRate)
     gyro.mpuDetectionResult.sensor = BMI_270_SPI;
     EXPECT_EQ(3200, gyroSetSampleRate(&gyro));
     EXPECT_EQ(800, gyro.accSampleRateHz);
+}
+
+TEST_F(Bmi088Test, PreservesOfficialIcm456xxSampleRates)
+{
+    gyro.mpuDetectionResult.sensor = ICM_45686_SPI;
+    EXPECT_EQ(6400, gyroSetSampleRate(&gyro));
+    EXPECT_EQ(1600, gyro.accSampleRateHz);
+    gyro.mpuDetectionResult.sensor = ICM_45605_SPI;
+    EXPECT_EQ(6400, gyroSetSampleRate(&gyro));
+    EXPECT_EQ(1600, gyro.accSampleRateHz);
 }
 
 TEST_F(Bmi088Test, GyroInitUsesResetDelayRangeAndPolling)
@@ -464,7 +475,7 @@ void EXTIConfig(IO_t io, extiCallbackRec_t *cb, int irqPriority, ioConfig_t cfg,
 {
     EXPECT_EQ(pin(drdyTag), io);
     EXPECT_NE(nullptr, cb->fn);
-    EXPECT_GT(irqPriority, 0);
+    EXPECT_EQ(NVIC_PRIO_MPU_INT_EXTI, irqPriority);
     EXPECT_EQ(IOCFG_IN_FLOATING, cfg);
     EXPECT_EQ(BETAFLIGHT_EXTI_TRIGGER_RISING, trigger);
 }
