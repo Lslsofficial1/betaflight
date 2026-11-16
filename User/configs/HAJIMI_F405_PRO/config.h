@@ -40,6 +40,8 @@
 #define USE_BARO
 #define USE_BARO_DPS310
 #define USE_GYRO_CLKIN
+#define USE_MAG
+#define USE_MAG_IST8310
 
 #define MOTOR1_PIN          PB1
 #define MOTOR2_PIN          PB0
@@ -62,6 +64,7 @@
 
 #define I2C1_SCL_PIN        PB6
 #define I2C1_SDA_PIN        PB7
+#define I2C1_CLOCKSPEED     400 // IST8310 supports I2C fast mode up to 400 kHz.
 
 #define SPI1_SCK_PIN        PA5
 #define SPI1_SDI_PIN        PA6
@@ -110,6 +113,7 @@
 
 #define BEEPER_INVERTED
 #define MAG_I2C_INSTANCE      I2CDEV_1
+#define MAG_I2C_ADDRESS       0 // Use each magnetometer driver's default address.
 #define BARO_I2C_INSTANCE     I2CDEV_1
 #define GYRO_1_ALIGN          CW270_DEG
 #define GYRO_1_SPI_INSTANCE   SPI1
