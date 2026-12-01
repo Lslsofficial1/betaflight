@@ -1,0 +1,13 @@
+# HAJIMI_F405_PRO / Betaflight 4.5.2 MAG_AUTO firmware / compass on I2C1.
+# AUTO tries the included drivers at their default addresses.
+# This firmware sets the IST8310 driver's default to 0x0E for BE-182i.
+# Back up "diff all" first. The final "save" reboots the controller.
+
+resource I2C_SCL 1 B06
+resource I2C_SDA 1 B07
+set i2c1_clockspeed_khz = 400
+set mag_bustype = I2C
+set mag_i2c_device = 1
+set mag_i2c_address = 0
+set mag_hardware = AUTO
+save
